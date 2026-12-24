@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Tugas Custom — RuMah (Ruang Mahasiswa)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="1.jpg" alt="RuMah Logo" class="brand-badge" style="object-fit: cover;" />
+        <span>RuMah</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html#keunggulan">Keunggulan</a>
+        <a href="index.html#katalog">Katalog Tugas</a>
+        <a href="pesan.html" style="color: var(--primary);">Pesan Custom</a>
+        <a href="index.html#tim">Tim Kami</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-outline">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container" style="max-width: 820px;">
+      <div class="section-header">
+        <span class="pill">Layanan Joki Tugas & Konsultasi</span>
+        <h2>Pesan Asistensi Tugas Custom</h2>
+        <p>Ajukan tugas CBR, CJR, Makalah, PPT, Artikel, atau Konsultasi Belajar. Anda dapat menawar harga, dan Admin akan menetapkan harga fix.</p>
+      </div>
+
+      <div class="order-box">
+        <form id="customOrderForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="orderName">Nama Lengkap</label>
+              <input type="text" id="orderName" class="form-control" placeholder="Contoh: Andi Pratama" required />
+            </div>
+            <div class="form-group">
+              <label for="orderEmail">Email Mahasiswa</label>
+              <input type="email" id="orderEmail" class="form-control" placeholder="andi@kampus.ac.id" required />
+            </div>
+            <div class="form-group">
+              <label for="orderType">Jenis Layanan / Tugas</label>
+              <select id="orderType" class="form-control">
+                <option value="20000">Joki Tugas: CBR (Critical Book Report)</option>
+                <option value="20000">Joki Tugas: CJR (Critical Journal Review)</option>
+                <option value="25000">Joki Tugas: Makalah</option>
+                <option value="20000">Joki Tugas: PPT (Presentasi)</option>
+                <option value="20000">Joki Tugas: Artikel</option>
+                <option value="15000">Konsultasi Tugas / Belajar (Sesi Online)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="orderField">Bidang Studi / Jurusan</label>
+              <input type="text" id="orderField" class="form-control" placeholder="Contoh: Bisnis Digital, Teknik Informatika" required />
+            </div>
+            <div class="form-group">
+              <label for="orderDeadline">Tenggat Waktu</label>
+              <select id="orderDeadline" class="form-control">
+                <option value="1">Normal (3 - 5 Hari)</option>
+                <option value="1.25">Cepat (1 - 2 Hari)</option>
+                <option value="1.5">Kilat (< 24 Jam)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="orderFormat">Format Sitasi & File</label>
+              <select id="orderFormat" class="form-control">
+                <option value="APA (.docx & .pdf)">APA Style (.docx & .pdf)</option>
+                <option value="MLA (.docx & .pdf)">MLA Style (.docx & .pdf)</option>
+                <option value="IEEE (.docx & .pdf)">IEEE Style (.docx & .pdf)</option>
+                <option value="PowerPoint (.pptx)">PowerPoint (.pptx)</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="orderBidPrice">Tawar Harga Anda (Rp)</label>
+              <input type="number" id="orderBidPrice" class="form-control" value="20000" min="10000" step="1000" required />
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Masukkan harga yang Anda tawarkan. Admin akan meninjau dan memberikan harga fix.</span>
+            </div>
+            <div class="form-group full">
+              <label for="orderNotes">Instruksi & Detail Tugas</label>
+              <textarea id="orderNotes" rows="3" class="form-control" placeholder="Jelaskan topik, jumlah halaman, atau catatan khusus dari dosen..." required></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="orderFile">Upload File Pendukung / Soal (Opsional)</label>
+              <input type="file" id="orderFile" class="form-control" />
+            </div>
+          </div>
+
+          <div class="estimate-bar">
+            <div>
+              <span style="font-size: 0.85rem; color: var(--text-muted); display: block;">Biaya Layanan (Versi 1)</span>
+              <strong id="estimatedPrice" style="font-size: 1.35rem; color: var(--accent);">Gratis (Rp 0)</strong>
+            </div>
+            <button type="submit" class="btn btn-accent">Kirim Pesanan Gratis</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Konfirmasi</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="pesan.js"></script>
+</body>
+</html>

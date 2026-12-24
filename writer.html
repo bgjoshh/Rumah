@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Penulis — RuMah (Ruang Mahasiswa)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .writer-hero {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      color: #fff;
+      padding: 28px 0;
+      margin-bottom: 28px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); background: var(--surface-alt); }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="1.jpg" alt="RuMah Logo" class="brand-badge" style="object-fit: cover;" />
+        <span>RuMah Penulis</span>
+      </a>
+      <div class="nav-actions">
+        <span id="writerGreeting" style="font-size: 0.9rem; font-weight: 600; color: var(--text-muted);"></span>
+        <button class="btn btn-outline" id="writerLogoutBtn">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="writer-hero">
+    <div class="container">
+      <h1 style="font-size: 1.65rem; margin-bottom: 4px;">Portal Kontribusi Penulis Terverifikasi</h1>
+      <p style="color: #cbd5e1;">Kirimkan hasil pengerjaan tugas pesanan atau ajukan file referensi ke katalog (menunggu konfirmasi harga oleh Admin).</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="panel">
+      <h2 style="margin-bottom: 6px;">Tugas Pesanan Aktif</h2>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">Upload file hasil pengerjaan untuk tugas yang ditugaskan kepada Anda.</p>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tugas</th>
+              <th>Catatan & Lampiran</th>
+              <th>Status</th>
+              <th>Kirim Hasil</th>
+            </tr>
+          </thead>
+          <tbody id="writerOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-bottom: 6px;">Ajukan File Tugas ke Katalog</h2>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">File dan usulan harga Anda akan dikonfirmasi terlebih dahulu oleh Admin sebelum tampil di halaman pembeli.</p>
+      <form id="writerCatalogForm" class="form-grid">
+        <div class="form-group">
+          <label for="wcTitle">Judul Dokumen</label>
+          <input type="text" id="wcTitle" class="form-control" placeholder="Contoh: CBR Manajemen Pemasaran" required />
+        </div>
+        <div class="form-group">
+          <label for="wcCategory">Kategori</label>
+          <select id="wcCategory" class="form-control">
+            <option value="CBR">CBR</option>
+            <option value="CJR">CJR</option>
+            <option value="Makalah">Makalah</option>
+            <option value="PPT">PPT</option>
+            <option value="Artikel">Artikel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="wcField">Bidang Studi</label>
+          <input type="text" id="wcField" class="form-control" placeholder="Contoh: Ekonomi / Manajemen" required />
+        </div>
+        <div class="form-group">
+          <label for="wcPrice">Usulan Harga (Rp)</label>
+          <input type="number" id="wcPrice" class="form-control" value="20000" min="10000" step="5000" required />
+        </div>
+        <div class="form-group full">
+          <label for="wcDesc">Deskripsi Singkat</label>
+          <textarea id="wcDesc" rows="2" class="form-control" placeholder="Jelaskan isi dokumen..." required></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="wcFile">Upload File (.docx / .pdf / .pptx)</label>
+          <input type="file" id="wcFile" class="form-control" required />
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary">Ajukan ke Admin</button>
+        </div>
+      </form>
+      <div id="writerCatalogStatus" style="margin-top: 12px; font-size: 0.9rem; font-weight: 600; color: var(--accent);"></div>
+      <div id="writerCatalogList" style="margin-top: 16px; font-size: 0.9rem;"></div>
+    </section>
+  </main>
+
+  <script src="db.js"></script>
+  <script src="writer.js"></script>
+</body>
+</html>

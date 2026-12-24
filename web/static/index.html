@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Academic Agent - Auto CBR & CJR Reviewer</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Marked for Markdown rendering & Highlight.js for code highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">🎓</div>
+          <div class="brand-text">
+            <h2>AI Reviewer Studio</h2>
+            <span class="badge">Auto CBR & CJR</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Upload Action Button -->
+      <div class="sidebar-section">
+        <button id="openUploadBtn" class="btn-primary" style="width: 100%; padding: 12px; font-weight: 600;">
+          📄 Upload Dokumen (CBR / CJR)
+        </button>
+      </div>
+
+      <!-- LLM Provider & Model -->
+      <div class="sidebar-section">
+        <label for="providerSelect" class="section-label">LLM Provider</label>
+        <select id="providerSelect" class="custom-select">
+          <option value="groq">⚡ Groq (Llama / DeepSeek / GPT-OSS)</option>
+          <option value="gemini">✨ Google Gemini</option>
+        </select>
+      </div>
+
+      <div class="sidebar-section">
+        <label for="modelSelect" class="section-label">Model Engine</label>
+        <select id="modelSelect" class="custom-select">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <!-- Tools list -->
+      <div class="sidebar-section">
+        <div class="section-label-row">
+          <span class="section-label">Active Capabilities</span>
+          <span class="count-badge" id="toolsCount">7</span>
+        </div>
+        <div class="tool-list" id="toolList">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Workspace Files -->
+      <div class="sidebar-section workspace-section">
+        <div class="section-label-row">
+          <span class="section-label">Hasil Review & Berkas</span>
+          <button class="icon-btn-small" id="refreshFilesBtn" title="Segarkan berkas">🔄</button>
+        </div>
+        <div class="file-list" id="fileList">
+          <div class="empty-state">Belum ada file tersimpan.</div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="api-key-status" id="keyStatusIndicator">
+          <div class="status-dot"></div>
+          <span id="keyStatusText">Memeriksa API Key...</span>
+        </div>
+        <button id="openKeyModalBtn" class="btn-secondary">⚙️ Pengaturan API Key</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="chat-wrapper">
+      <header class="chat-header">
+        <div class="header-left">
+          <h1>Academic Reviewer Agent</h1>
+          <span class="subtitle">Deteksi Otomatis Buku (CBR) & Artikel Jurnal (CJR) $\rightarrow$ Export ke Word (.docx)</span>
+        </div>
+        <div class="header-actions">
+          <button id="clearChatBtn" class="btn-ghost" title="Hapus riwayat percakapan">🗑️ Bersihkan Chat</button>
+        </div>
+      </header>
+
+      <!-- Messages Stream -->
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome-card" id="welcomeCard">
+          <div class="welcome-icon">📚</div>
+          <h2>Halo! Saya Spesialis Review Dokumen Akademik.</h2>
+          <p>Unggah file dokumen Anda (PDF atau Word). Sistem akan **mendeteksi otomatis** apakah berkas tersebut adalah <b>Buku</b> atau <b>Artikel Jurnal</b>, lalu menyusun ulasan kritis lengkap sesuai standar format <b>CBR</b> atau <b>CJR</b> dan mengekspornya langsung ke file Microsoft Word (.docx).</p>
+          
+          <div class="quick-prompts">
+            <button class="prompt-chip" data-prompt="Tolong buatkan Critical Book Review lengkap untuk buku cbr.pdf">
+              📘 <i>"Buatkan Critical Book Review untuk file cbr.pdf"</i>
+            </button>
+            <button class="prompt-chip" data-prompt="Tolong buatkan Critical Journal Review lengkap untuk artikel jurnal cjr.docx">
+              📑 <i>"Buatkan Critical Journal Review untuk file cjr.docx"</i>
+            </button>
+            <button class="prompt-chip" data-prompt="Cari informasi perkembangan metode sintesis senyawa kompleks terbaru di web">
+              🔍 <i>"Riset jurnal kimia terbaru via Web Search"</i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input Area -->
+      <footer class="chat-input-container">
+        <form id="chatForm" class="chat-input-form">
+          <input type="file" id="inlineFileInput" accept=".pdf,.docx,.txt" multiple style="display: none;">
+          <button type="button" id="attachBtn" class="btn-ghost" title="Unggah dokumen untuk direview" style="font-size: 18px; padding: 6px 10px;">
+            📎
+          </button>
+          <textarea 
+            id="userInput" 
+            placeholder="Ketik instruksi atau minta review file (misal: 'Review file cbr.pdf')... (Enter untuk kirim)" 
+            rows="1" 
+            required></textarea>
+          <button type="submit" id="sendBtn" class="btn-primary" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Document Upload Modal -->
+  <div class="modal-overlay" id="uploadModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📄 Unggah Dokumen untuk Auto-Review</h3>
+        <button class="close-btn" id="closeUploadModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-dropzone" id="dropZone">
+          <div class="dropzone-icon">📥</div>
+          <p><b>Klik atau seret 1 - 4 file PDF / Word (.docx) ke sini</b></p>
+          <span style="font-size: 12px; color: var(--text-muted);">Mendukung Review Tunggal (1 file) atau Komparatif (2-4 file: Utama & Pembanding)</span>
+          <input type="file" id="modalFileInput" accept=".pdf,.docx,.txt" multiple style="display: none;">
+        </div>
+
+        <div id="uploadSelectedFiles" style="display: none; margin-top: 12px; font-size: 13px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span><b>Berkas Terpilih (<span id="selectedFilesCount">0</span>)</b></span>
+            <span style="font-size: 11px; color: var(--text-muted);">Maks. 4 berkas</span>
+          </div>
+          <div id="selectedFilesList" class="selected-files-list"></div>
+        </div>
+
+        <!-- Identitas Cover Opsional -->
+        <details style="margin-top: 12px; background: var(--bg-primary); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 12px;">
+          <summary style="cursor: pointer; font-weight: 600; color: #93c5fd;">✏️ Isi Identitas Cover (Opsional - Jika kosong, dibuat titik-titik siap diedit)</summary>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+            <input type="text" id="coverNama" placeholder="Nama Mahasiswa" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverNim" placeholder="NIM" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverKelas" placeholder="Kelas" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverDosen" placeholder="Dosen Pengampu" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverProdi" placeholder="Program Studi" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverJurusan" placeholder="Jurusan" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverFakultas" placeholder="Fakultas" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+            <input type="text" id="coverUniversitas" placeholder="Universitas / Kampus" class="custom-input" style="font-size: 11px; padding: 6px 8px;">
+          </div>
+        </details>
+
+        <div id="uploadProgressBox" style="display: none; margin-top: 14px;">
+          <div class="thinking-indicator" style="width: 100%;">
+            <div class="pulse-dot"></div>
+            <span id="uploadProgressText">Menganalisis dokumen & mengeksekusi review...</span>
+          </div>
+        </div>
+
+        <div id="uploadAlert" class="alert-box" style="display: none; margin-top: 10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelUploadBtn" class="btn-ghost">Batal</button>
+        <button id="startReviewBtn" class="btn-primary" disabled>Mulai Review Otomatis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key Modal -->
+  <div class="modal-overlay" id="keyModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🔑 Pengaturan API Key</h3>
+        <button class="close-btn" id="closeKeyModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="provider-tabs">
+          <button class="tab-btn active" data-tab="groq">⚡ Groq (Llama / DeepSeek / GPT-OSS)</button>
+          <button class="tab-btn" data-tab="gemini">✨ Google Gemini</button>
+        </div>
+
+        <!-- Groq Tab -->
+        <div class="tab-content" id="tabGroq">
+          <p>Groq menawarkan kecepatan inferensi kilat dan tier gratis:</p>
+          <ol class="step-guide">
+            <li>Buka <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq Console (console.groq.com/keys)</a></li>
+            <li>Login / Daftar akun gratis.</li>
+            <li>Klik tombol <b>"Create API Key"</b>.</li>
+            <li>Salin kuncinya (diawali `gsk_...`) dan tempel di bawah:</li>
+          </ol>
+          <div class="form-group">
+            <label for="groqApiKeyInput">Groq API Key (`gsk_...`):</label>
+            <input type="password" id="groqApiKeyInput" placeholder="gsk_..." class="custom-input">
+          </div>
+        </div>
+
+        <!-- Gemini Tab -->
+        <div class="tab-content" id="tabGemini" style="display: none;">
+          <p>Google Gemini gratis via Google AI Studio:</p>
+          <ol class="step-guide">
+            <li>Buka <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com)</a></li>
+            <li>Login dengan akun Google.</li>
+            <li>Klik tombol <b>"Create API key"</b>.</li>
+            <li>Salin kuncinya (diawali `AIzaSy...`) dan tempel di bawah:</li>
+          </ol>
+          <div class="form-group">
+            <label for="geminiApiKeyInput">Gemini API Key (`AIzaSy...`):</label>
+            <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="custom-input">
+          </div>
+        </div>
+
+        <div id="modalAlert" class="alert-box" style="display: none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelModalBtn" class="btn-ghost">Tutup</button>
+        <button id="saveKeyBtn" class="btn-primary">Simpan API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Preview Modal -->
+  <div class="modal-overlay" id="fileModal" style="display: none;">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h3 id="fileModalTitle">📄 File Preview</h3>
+        <button class="close-btn" id="closeFileModalBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <pre><code id="fileModalContent" class="code-preview"></code></pre>
+      </div>
+      <div class="modal-footer">
+        <a id="downloadFileBtn" class="btn-primary" href="#" download style="display:none; text-decoration:none;">📥 Unduh File</a>
+        <button id="closeFileModalBottomBtn" class="btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — RuMah (Ruang Mahasiswa)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 28px 0;
+    }
+    .admin-header p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: -28px;
+      margin-bottom: 32px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .status-wait { background: #fef3c7; color: #b45309; }
+    .status-work { background: #dbeafe; color: #1d4ed8; }
+    .status-done { background: #d1fae5; color: #047857; }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Gate -->
+  <div id="adminLoginScreen" style="min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at top right, #dbeafe 0%, #f8fafc 50%);">
+    <div class="card" style="max-width: 400px; width: 100%; padding: 30px;">
+      <div class="brand" style="margin-bottom: 16px;">
+        <img src="1.jpg" alt="RuMah Logo" class="brand-badge" style="object-fit: cover;" />
+        <span>RuMah Admin Portal</span>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+        Halaman khusus tim internal RuMah. Silakan masuk untuk mengelola pesanan, escrow, dan penulis.
+      </p>
+      <form id="adminLoginForm" style="display: grid; gap: 14px;">
+        <div class="form-group">
+          <label for="adminUser">Username Admin</label>
+          <input type="text" id="adminUser" class="form-control" placeholder="admin" required />
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Password</label>
+          <input type="password" id="adminPass" class="form-control" placeholder="••••••••" required />
+        </div>
+        <p id="loginError" style="color: #dc2626; font-size: 0.84rem; display: none;">Username atau password salah.</p>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk ke Dashboard</button>
+      </form>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 14px; text-align: center;">
+        Demo login: <code>admin</code> / <code>rumah2026</code>
+      </p>
+    </div>
+  </div>
+
+  <div id="adminDashboardApp" style="display: none;">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="admin.html" class="brand">
+        <img src="1.jpg" alt="RuMah Logo" class="brand-badge" style="object-fit: cover;" />
+        <span>RuMah Admin</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#pesanan">Pesanan & Escrow</a>
+        <a href="#penulis">Kurasi Penulis</a>
+        <a href="#katalog-admin">Kelola Katalog</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-outline" id="adminLogoutBtn">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="admin-header">
+    <div class="container">
+      <h1 style="font-size: 1.75rem; margin-bottom: 4px;">Dashboard Operasional & Keuangan RuMah</h1>
+      <p>Pantau transaksi Escrow, kurasi penulis, pengecekan plagiarisme, dan target BEP secara real-time.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total GMV Transaksi</div>
+        <div class="kpi-value" id="kpiGmv">Rp 0</div>
+        <div class="kpi-sub" id="kpiTxCount">0 transaksi tercatat</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pendapatan RuMah (10%)</div>
+        <div class="kpi-value" id="kpiRevenue">Rp 0</div>
+        <div class="kpi-sub">Komisi bersih platform</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Dana Tertahan di Escrow</div>
+        <div class="kpi-value" id="kpiEscrow">Rp 0</div>
+        <div class="kpi-sub">Menunggu persetujuan pembeli</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Progress BEP (Target 2.500 Tx)</div>
+        <div class="kpi-value" id="kpiBep">0%</div>
+        <div class="kpi-sub">Modal awal Rp 5.000.000</div>
+      </div>
+    </div>
+
+    <!-- Manajemen Pesanan & Escrow -->
+    <section id="pesanan" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Manajemen Pesanan & Escrow</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Kelola status pengerjaan, cek plagiarisme, dan pencairan dana Escrow ke penulis.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Mahasiswa</th>
+              <th>Tugas & Bidang</th>
+              <th>Penulis</th>
+              <th>Nilai</th>
+              <th>Status</th>
+              <th>Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kurasi & Verifikasi Penulis -->
+    <section id="penulis" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Kurasi & Verifikasi Penulis</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Verifikasi calon penulis baru sebelum mereka dapat mengambil pesanan.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama Penulis</th>
+              <th>Keahlian</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="writersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kelola Katalog -->
+    <section id="katalog-admin" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Tambah Produk Katalog Siap Pakai</h2>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Target awal: 15–30 tugas siap pakai per bulan (Makalah, Laporan, Presentasi).</p>
+        </div>
+      </div>
+      <form id="addCatalogForm" class="form-grid" style="margin-bottom: 18px;">
+        <div class="form-group">
+          <label for="catTitle">Judul Dokumen</label>
+          <input type="text" id="catTitle" class="form-control" placeholder="Contoh: Analisis SWOT Startup Digital" required />
+        </div>
+        <div class="form-group">
+          <label for="catType">Kategori</label>
+          <select id="catType" class="form-control">
+            <option value="CBR">CBR</option>
+            <option value="CJR">CJR</option>
+            <option value="Makalah">Makalah</option>
+            <option value="PPT">PPT</option>
+            <option value="Artikel">Artikel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="catField">Bidang Studi</label>
+          <input type="text" id="catField" class="form-control" placeholder="Contoh: Bisnis Digital" required />
+        </div>
+        <div class="form-group">
+          <label for="catPrice">Harga Jual (Rp)</label>
+          <input type="number" id="catPrice" class="form-control" value="20000" min="10000" step="5000" required />
+        </div>
+        <div class="form-group full">
+          <label for="catDesc">Deskripsi Dokumen</label>
+          <textarea id="catDesc" rows="2" class="form-control" placeholder="Jelaskan isi dokumen yang dijual..." required></textarea>
+        </div>
+        <div class="form-group full">
+          <label for="catFile">Upload File (.docx / .pdf / .pptx)</label>
+          <input type="file" id="catFile" class="form-control" required />
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary">Tambahkan ke Katalog</button>
+        </div>
+      </form>
+      <div id="adminCatalogList" style="font-size: 0.9rem; color: var(--text-muted);"></div>
+    </section>
+  </main>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
